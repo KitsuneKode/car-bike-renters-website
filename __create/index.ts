@@ -297,3 +297,5 @@ export default await createHonoServer({
   app,
   defaultLogger: false,
 });
+
+export { app };

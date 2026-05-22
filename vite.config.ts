@@ -14,7 +14,7 @@ import { restart } from './plugins/restart';
 import { restartEnvFileChange } from './plugins/restartEnvFileChange';
 
 export default defineConfig({
-  // Keep them available via import.meta.env.NEXT_PUBLIC_*
+  // Keep them available via import.meta.env.NEXT_PUBLIC_
   envPrefix: 'NEXT_PUBLIC_',
   optimizeDeps: {
     // Explicitly include fast-glob, since it gets dynamically imported and we
@@ -65,12 +65,22 @@ export default defineConfig({
     tsconfigPaths(),
     aliases(),
     layoutWrapperPlugin(),
+    {
+      name: 'fix-ssr-target',
+      config(config, { isSsrBuild }) {
+        if (isSsrBuild || (!config.build?.ssr && config.build?.ssr !== false)) {
+          return {
+            build: {
+              target: 'node20',
+            },
+          };
+        }
+      },
+    },
   ],
   resolve: {
     alias: {
       lodash: 'lodash-es',
-      'npm:stripe': 'stripe',
-      stripe: path.resolve(__dirname, './src/__create/stripe'),
       '@auth/create/react': '@hono/auth-js/react',
       '@auth/create': path.resolve(__dirname, './src/__create/@auth/create'),
       '@': path.resolve(__dirname, 'src'),
@@ -78,6 +88,9 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   clearScreen: false,
+  ssr: {
+    target: 'node20',
+  },
   server: {
     allowedHosts: true,
     host: '0.0.0.0',
@@ -91,5 +104,8 @@ export default defineConfig({
     warmup: {
       clientFiles: ['./src/app/**/*', './src/app/root.tsx', './src/app/routes.ts'],
     },
+  },
+  build: {
+    target: 'esnext',
   },
 });
