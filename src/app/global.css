@@ -1,10 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../../tailwind.config.js";
 
 @layer base {
   input, textarea, select, button {
-    @apply outline-none focus:outline-none;
+    outline: none;
+  }
+
+  input:focus, textarea:focus, select:focus, button:focus {
+    outline: none;
   }
 }
 
