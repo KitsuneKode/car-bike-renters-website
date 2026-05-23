@@ -1,6 +1,13 @@
 import React from "react";
 import type { Vehicle, SiteSettings } from "../../utils/db";
 
+interface InquiryPayload {
+  name: string;
+  phone: string;
+  email?: string;
+  message: string;
+}
+
 export default function NeumorphicDashboardDesign({
   vehicles,
   settings,
@@ -10,7 +17,7 @@ export default function NeumorphicDashboardDesign({
   vehicles: Vehicle[];
   settings: SiteSettings;
   onBookClick: (v: Vehicle) => void;
-  onContactSubmit: (data: any) => void;
+  onContactSubmit: (data: InquiryPayload) => void;
 }) {
   return (
     <div className="min-h-screen bg-[#e0e5ec] text-[#4a4a4a] font-sans pb-20">
@@ -36,25 +43,27 @@ export default function NeumorphicDashboardDesign({
           >
             <div className="w-full aspect-video rounded-2xl overflow-hidden shadow-[inset_5px_5px_10px_#b8bcc2,inset_-5px_-5px_10px_#ffffff] relative">
               <img
-                src={v.imageUrl || "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&q=80&w=800"}
-                alt={v.make}
+                src={v.image}
+                alt={v.name}
                 className="w-full h-full object-cover mix-blend-multiply opacity-80"
               />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-[#2d2d2d] mb-1">{v.make} {v.model}</h2>
+              <h2 className="text-2xl font-bold text-[#2d2d2d] mb-1">{v.name}</h2>
+              <p className="text-xs font-semibold uppercase tracking-wide opacity-60 mb-2">{v.subtitle}</p>
               <p className="text-sm font-medium opacity-70 mb-4">{v.category} • {v.transmission}</p>
               
               <div className="flex justify-between items-center mt-6">
                 <span className="text-xl font-black text-[#5e66ff]">
-                  ₹{v.dailyRate}
+                  ₹{v.pricePerDay}
                   <span className="text-sm font-normal text-[#4a4a4a]">/day</span>
                 </span>
                 <button
+                  disabled={!v.available}
                   onClick={() => onBookClick(v)}
-                  className="px-6 py-3 rounded-xl bg-[#e0e5ec] text-[#5e66ff] font-bold shadow-[5px_5px_10px_#b8bcc2,-5px_-5px_10px_#ffffff] transition-all active:shadow-[inset_5px_5px_10px_#b8bcc2,inset_-5px_-5px_10px_#ffffff]"
+                  className="px-6 py-3 rounded-xl bg-[#e0e5ec] text-[#5e66ff] font-bold shadow-[5px_5px_10px_#b8bcc2,-5px_-5px_10px_#ffffff] transition-all active:shadow-[inset_5px_5px_10px_#b8bcc2,inset_-5px_-5px_10px_#ffffff] disabled:opacity-40 disabled:pointer-events-none"
                 >
-                  Book Now
+                  {v.available ? "Book Now" : "Unavailable"}
                 </button>
               </div>
             </div>
