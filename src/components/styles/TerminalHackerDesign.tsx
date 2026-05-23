@@ -1,5 +1,5 @@
 import React from "react";
-import type { Vehicle, Settings } from "../../../utils/db";
+import type { Vehicle, SiteSettings } from "../../utils/db";
 
 export default function TerminalHackerDesign({
   vehicles,
@@ -8,7 +8,7 @@ export default function TerminalHackerDesign({
   onContactSubmit,
 }: {
   vehicles: Vehicle[];
-  settings: Settings;
+  settings: SiteSettings;
   onBookClick: (v: Vehicle) => void;
   onContactSubmit: (data: any) => void;
 }) {
