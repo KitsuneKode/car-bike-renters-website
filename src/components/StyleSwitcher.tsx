@@ -157,6 +157,42 @@ export const STYLE_OPTIONS: StyleOption[] = [
     textColor: "text-[#8B6914]",
     font: "font-ibarra-real-nova font-bold",
   },
+  {
+    id: "airport_concierge",
+    name: "Airport Concierge",
+    tagline: "Arrivals-first premium booking",
+    description: "Warm editorial airport handoff flow with fast trust proof, one strong vehicle recommendation, and callback capture.",
+    primaryColor: "bg-[#9A5A20]",
+    textColor: "text-[#9A5A20]",
+    font: "font-sans font-black",
+  },
+  {
+    id: "tea_garden_escape",
+    name: "Tea Garden Escape",
+    tagline: "Premium weekend journey",
+    description: "Soft green luxury travel page for Kaziranga, Shillong, Cherrapunji, and tea-garden routes.",
+    primaryColor: "bg-[#55704A]",
+    textColor: "text-[#55704A]",
+    font: "font-serif font-bold",
+  },
+  {
+    id: "executive_transfer",
+    name: "Executive Transfer",
+    tagline: "VIP and corporate rentals",
+    description: "Restrained black-car style page for premium SUV bookings, airport transfers, and business movement.",
+    primaryColor: "bg-[#C9A66B]",
+    textColor: "text-[#C9A66B]",
+    font: "font-sans font-black",
+  },
+  {
+    id: "route_planner",
+    name: "Route Planner",
+    tagline: "Trip-first conversion flow",
+    description: "Destination-intent booking page that sells the route first and recommends the right vehicle second.",
+    primaryColor: "bg-[#A94724]",
+    textColor: "text-[#A94724]",
+    font: "font-sans font-black",
+  },
 ];
 
 interface StyleSwitcherProps {

@@ -1,10 +1,14 @@
 {
 	"include": [
-		"**/*.{ts,tsx,js,jsx}",
-		"**/.server/**/*",
-		"**/.client/**/*",
-		".react-router/types/**/*",
+		"src/**/*.{ts,tsx,js,jsx}",
 		"./src/global.d.ts"
+	],
+	"exclude": [
+		"src/app/root.tsx",
+		"src/app/routes.ts",
+		"src/app/api/**/*",
+		"src/app/errors/**/*",
+		"src/app/__create/**/*"
 	],
 	"compilerOptions": {
 		"lib": ["DOM", "DOM.Iterable", "ES2022"],
@@ -13,7 +17,6 @@
 		"module": "ES2022",
 		"moduleResolution": "bundler",
 		"jsx": "react-jsx",
-		"rootDirs": [".", "./.react-router/types"],
 		"baseUrl": ".",
 		"esModuleInterop": true,
 		"verbatimModuleSyntax": true,

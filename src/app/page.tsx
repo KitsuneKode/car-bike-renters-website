@@ -21,6 +21,10 @@ import MonsoonNoirDesign from "../components/styles/MonsoonNoirDesign";
 import BrahmaputraSandsDesign from "../components/styles/BrahmaputraSandsDesign";
 import BihuElectricDesign from "../components/styles/BihuElectricDesign";
 import KazirangaSafariDesign from "../components/styles/KazirangaSafariDesign";
+import AirportConciergeDesign from "../components/styles/AirportConciergeDesign";
+import TeaGardenEscapeDesign from "../components/styles/TeaGardenEscapeDesign";
+import ExecutiveTransferDesign from "../components/styles/ExecutiveTransferDesign";
+import RoutePlannerDesign from "../components/styles/RoutePlannerDesign";
 
 export default function LandingPage() {
   const { data: vehicles, isLoading: vehiclesLoading, error: vehiclesError } = useVehicles();
@@ -136,6 +140,14 @@ export default function LandingPage() {
         return <BihuElectricDesign {...props} />;
       case "kaziranga_safari":
         return <KazirangaSafariDesign {...props} />;
+      case "airport_concierge":
+        return <AirportConciergeDesign {...props} />;
+      case "tea_garden_escape":
+        return <TeaGardenEscapeDesign {...props} />;
+      case "executive_transfer":
+        return <ExecutiveTransferDesign {...props} />;
+      case "route_planner":
+        return <RoutePlannerDesign {...props} />;
       default:
         return <CyberpunkDesign {...props} />;
     }
@@ -165,9 +177,8 @@ export default function LandingPage() {
           onPreviewModeChange={setPreviewMode}
         />
         
-        {/* Mobile Viewport Phone Mockup (iPhone-like chassis) */}
-        <div className="relative mx-auto mt-20 shadow-[0_25px_60px_rgba(0,0,0,0.85)] border-[12px] border-slate-900 rounded-[45px] bg-black overflow-hidden flex flex-col ring-1 ring-white/10 shrink-0"
-          style={{ width: 399, height: 836 }}>
+        {/* Mobile Viewport Phone Mockup. The iframe itself is exactly 393x852. */}
+        <div className="relative mx-auto mt-20 shadow-[0_25px_60px_rgba(0,0,0,0.85)] border-[12px] border-slate-900 rounded-[45px] bg-black overflow-hidden flex flex-col ring-1 ring-white/10 shrink-0">
           {/* Simulated hardware camera notch */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-36 h-6 bg-slate-900 rounded-b-2xl z-50 flex items-center justify-center gap-1.5 px-3">
             <div className="w-2.5 h-2.5 rounded-full bg-black border border-white/5"></div>
@@ -175,18 +186,13 @@ export default function LandingPage() {
             <div className="w-1.5 h-1.5 rounded-full bg-[#00F0FF]/40 animate-pulse"></div>
           </div>
           
-          {/* Simulated iOS Status Bar */}
-          <div className="h-9 bg-black px-6 pt-2 flex items-center justify-between text-[10px] text-white/80 font-mono font-bold select-none shrink-0 z-40 border-b border-white/5">
-            <span>09:41</span>
-            <div className="flex items-center gap-1.5">
-              <span>📶 5G</span>
-              <span>🔋 99%</span>
-            </div>
-          </div>
-          
-          {/* Interactive Scrollable Area */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden relative scrollbar-none">
-            {renderSelectedDesign()}
+          {/* Interactive exact mobile viewport */}
+          <div className="relative overflow-hidden bg-black" style={{ width: 393, height: 852 }}>
+            <iframe
+              src={`/?embed=true&style=${currentStyle}`}
+              title="Exact mobile preview"
+              className="h-full w-full border-0"
+            />
           </div>
           
           {/* Simulated iOS Bottom Home swipe line */}
@@ -197,8 +203,8 @@ export default function LandingPage() {
 
         {/* Small Helper banner below the device */}
         <div className="mt-6 text-center text-xs text-slate-500 font-mono">
-          <p>📱 Viewing simulated 375×812 Viewport (iPhone X/11/12/13/14 format)</p>
-          <p className="mt-1 opacity-50">All cards, buttons, & calculators are fully reactive to drag and click</p>
+          <p>Viewing exact 393×852 mobile viewport inside the device frame</p>
+          <p className="mt-1 opacity-50">CSS breakpoints now see the same width a real phone would report</p>
         </div>
 
         {/* Bookings Modal Overlay */}

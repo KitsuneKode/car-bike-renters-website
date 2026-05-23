@@ -1,4 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getDataSourceMode } from "./dataSource";
+import { shouldUseRemoteCrm } from "./dataSource";
 
 // Types
 export interface Vehicle {
@@ -59,7 +61,10 @@ export interface SiteSettings {
   baseDiscountPercent: number;
   defaultThemeStyle: string;
   heroHeadline: string;
+  heroSubheadline: string;
+  heroImage: string;
   promoBannerText: string;
+  trustLine: string;
 }
 
 // Default Data
@@ -255,7 +260,11 @@ const DEFAULT_SETTINGS: SiteSettings = {
   baseDiscountPercent: 10,
   defaultThemeStyle: "cyberpunk",
   heroHeadline: "EXPLORE THE NORTHEAST ON YOUR OWN TERMS.",
+  heroSubheadline:
+    "Book clean cars, scooters, and adventure bikes with airport delivery, verified documents, and quick WhatsApp support.",
+  heroImage: "",
   promoBannerText: "⚡ Flat 10% Off on Weekly Bookings! Instant Digital KYC.",
+  trustLine: "Airport delivery · Digital KYC · Transparent fares",
 };
 
 const DEFAULT_BOOKINGS: Booking[] = [
@@ -332,34 +341,245 @@ export const initLocalDb = () => {
   }
 };
 
+export const useDataSourceStatus = () => {
+  return getDataSourceMode();
+};
+
+type RemoteContent = {
+  vehicles: Vehicle[];
+  bookings: Booking[];
+  inquiries: Inquiry[];
+  settings: SiteSettings | null;
+};
+
+async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.error || `Request failed with ${response.status}`);
+  }
+
+  return response.json() as Promise<T>;
+}
+
+async function getRemoteContent(): Promise<RemoteContent> {
+  return apiRequest<RemoteContent>("/api/content");
+}
+
+async function readLocalVehicles() {
+  initLocalDb();
+  return getStorageItem<Vehicle[]>("axon_vehicles", DEFAULT_VEHICLES);
+}
+
+async function readLocalBookings() {
+  initLocalDb();
+  return getStorageItem<Booking[]>("axon_bookings", DEFAULT_BOOKINGS);
+}
+
+async function readLocalInquiries() {
+  initLocalDb();
+  return getStorageItem<Inquiry[]>("axon_inquiries", []);
+}
+
+async function readLocalSettings() {
+  initLocalDb();
+  return {
+    ...DEFAULT_SETTINGS,
+    ...getStorageItem<Partial<SiteSettings>>("axon_settings", DEFAULT_SETTINGS),
+  };
+}
+
+async function listVehicles() {
+  if (shouldUseRemoteCrm()) {
+    try {
+      return (await getRemoteContent()).vehicles;
+    } catch (error) {
+      console.warn("Falling back to local vehicles:", error);
+    }
+  }
+
+  return readLocalVehicles();
+}
+
+async function createVehicle(newVehicle: Omit<Vehicle, "id" | "rating" | "reviews">) {
+  if (shouldUseRemoteCrm()) {
+    return apiRequest<Vehicle>("/api/vehicles", {
+      method: "POST",
+      body: JSON.stringify({ ...newVehicle, rating: 5, reviews: 0 }),
+    });
+  }
+
+  initLocalDb();
+  const current = getStorageItem<Vehicle[]>("axon_vehicles", DEFAULT_VEHICLES);
+  const nextId = current.length > 0 ? Math.max(...current.map((v) => v.id)) + 1 : 1;
+  const created: Vehicle = {
+    ...newVehicle,
+    id: nextId,
+    rating: 5.0,
+    reviews: 1,
+  };
+  setStorageItem("axon_vehicles", [...current, created]);
+  return created;
+}
+
+async function saveVehicle(updatedVehicle: Vehicle) {
+  if (shouldUseRemoteCrm()) {
+    return apiRequest<Vehicle>("/api/vehicles", {
+      method: "PATCH",
+      body: JSON.stringify(updatedVehicle),
+    });
+  }
+
+  initLocalDb();
+  const current = getStorageItem<Vehicle[]>("axon_vehicles", DEFAULT_VEHICLES);
+  setStorageItem(
+    "axon_vehicles",
+    current.map((v) => (v.id === updatedVehicle.id ? updatedVehicle : v))
+  );
+  return updatedVehicle;
+}
+
+async function removeVehicle(id: number) {
+  if (shouldUseRemoteCrm()) {
+    await apiRequest<{ id: number }>(`/api/vehicles?id=${encodeURIComponent(String(id))}`, {
+      method: "DELETE",
+    });
+    return id;
+  }
+
+  initLocalDb();
+  const current = getStorageItem<Vehicle[]>("axon_vehicles", DEFAULT_VEHICLES);
+  setStorageItem("axon_vehicles", current.filter((v) => v.id !== id));
+  return id;
+}
+
+async function listBookings() {
+  if (shouldUseRemoteCrm()) {
+    try {
+      return (await getRemoteContent()).bookings;
+    } catch (error) {
+      console.warn("Falling back to local bookings:", error);
+    }
+  }
+
+  return readLocalBookings();
+}
+
+async function createBooking(newBooking: Omit<Booking, "id" | "status" | "createdAt">) {
+  if (shouldUseRemoteCrm()) {
+    return apiRequest<Booking>("/api/bookings", {
+      method: "POST",
+      body: JSON.stringify(newBooking),
+    });
+  }
+
+  initLocalDb();
+  const current = getStorageItem<Booking[]>("axon_bookings", DEFAULT_BOOKINGS);
+  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+  const created: Booking = {
+    ...newBooking,
+    id: `BK-${randomSuffix}`,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  };
+  setStorageItem("axon_bookings", [created, ...current]);
+  return created;
+}
+
+async function saveBookingStatus({ id, status }: { id: string; status: Booking["status"] }) {
+  if (shouldUseRemoteCrm()) {
+    await apiRequest<Booking>("/api/bookings", {
+      method: "PATCH",
+      body: JSON.stringify({ id, status }),
+    });
+    return { id, status };
+  }
+
+  initLocalDb();
+  const current = getStorageItem<Booking[]>("axon_bookings", DEFAULT_BOOKINGS);
+  setStorageItem(
+    "axon_bookings",
+    current.map((b) => (b.id === id ? { ...b, status } : b))
+  );
+  return { id, status };
+}
+
+async function listInquiries() {
+  if (shouldUseRemoteCrm()) {
+    try {
+      return (await getRemoteContent()).inquiries;
+    } catch (error) {
+      console.warn("Falling back to local inquiries:", error);
+    }
+  }
+
+  return readLocalInquiries();
+}
+
+async function createInquiry(newInquiry: Omit<Inquiry, "id" | "createdAt">) {
+  if (shouldUseRemoteCrm()) {
+    return apiRequest<Inquiry>("/api/inquiries", {
+      method: "POST",
+      body: JSON.stringify(newInquiry),
+    });
+  }
+
+  initLocalDb();
+  const current = getStorageItem<Inquiry[]>("axon_inquiries", []);
+  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+  const created: Inquiry = {
+    ...newInquiry,
+    id: `INQ-${randomSuffix}`,
+    createdAt: new Date().toISOString(),
+  };
+  setStorageItem("axon_inquiries", [created, ...current]);
+  return created;
+}
+
+async function getSettings() {
+  if (shouldUseRemoteCrm()) {
+    try {
+      return (await getRemoteContent()).settings ?? DEFAULT_SETTINGS;
+    } catch (error) {
+      console.warn("Falling back to local settings:", error);
+    }
+  }
+
+  return readLocalSettings();
+}
+
+async function saveSettings(updatedSettings: SiteSettings) {
+  if (shouldUseRemoteCrm()) {
+    return apiRequest<SiteSettings>("/api/settings", {
+      method: "PATCH",
+      body: JSON.stringify(updatedSettings),
+    });
+  }
+
+  initLocalDb();
+  setStorageItem("axon_settings", updatedSettings);
+  return updatedSettings;
+}
+
 // TanStack Query Hooks
 export const useVehicles = () => {
   return useQuery<Vehicle[]>({
     queryKey: ["vehicles"],
-    queryFn: () => {
-      initLocalDb();
-      return getStorageItem<Vehicle[]>("axon_vehicles", DEFAULT_VEHICLES);
-    },
+    queryFn: listVehicles,
   });
 };
 
 export const useAddVehicle = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (newVehicle: Omit<Vehicle, "id" | "rating" | "reviews">) => {
-      initLocalDb();
-      const current = getStorageItem<Vehicle[]>("axon_vehicles", DEFAULT_VEHICLES);
-      const nextId = current.length > 0 ? Math.max(...current.map((v) => v.id)) + 1 : 1;
-      const created: Vehicle = {
-        ...newVehicle,
-        id: nextId,
-        rating: 5.0,
-        reviews: 1,
-      };
-      const updated = [...current, created];
-      setStorageItem("axon_vehicles", updated);
-      return created;
-    },
+    mutationFn: createVehicle,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vehicles"] });
     },
@@ -369,13 +589,7 @@ export const useAddVehicle = () => {
 export const useUpdateVehicle = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (updatedVehicle: Vehicle) => {
-      initLocalDb();
-      const current = getStorageItem<Vehicle[]>("axon_vehicles", DEFAULT_VEHICLES);
-      const updated = current.map((v) => (v.id === updatedVehicle.id ? updatedVehicle : v));
-      setStorageItem("axon_vehicles", updated);
-      return updatedVehicle;
-    },
+    mutationFn: saveVehicle,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vehicles"] });
     },
@@ -385,13 +599,7 @@ export const useUpdateVehicle = () => {
 export const useDeleteVehicle = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: number) => {
-      initLocalDb();
-      const current = getStorageItem<Vehicle[]>("axon_vehicles", DEFAULT_VEHICLES);
-      const updated = current.filter((v) => v.id !== id);
-      setStorageItem("axon_vehicles", updated);
-      return id;
-    },
+    mutationFn: removeVehicle,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vehicles"] });
     },
@@ -401,30 +609,14 @@ export const useDeleteVehicle = () => {
 export const useBookings = () => {
   return useQuery<Booking[]>({
     queryKey: ["bookings"],
-    queryFn: () => {
-      initLocalDb();
-      return getStorageItem<Booking[]>("axon_bookings", DEFAULT_BOOKINGS);
-    },
+    queryFn: listBookings,
   });
 };
 
 export const useCreateBooking = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (newBooking: Omit<Booking, "id" | "status" | "createdAt">) => {
-      initLocalDb();
-      const current = getStorageItem<Booking[]>("axon_bookings", DEFAULT_BOOKINGS);
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-      const created: Booking = {
-        ...newBooking,
-        id: `BK-${randomSuffix}`,
-        status: "pending",
-        createdAt: new Date().toISOString(),
-      };
-      const updated = [created, ...current];
-      setStorageItem("axon_bookings", updated);
-      return created;
-    },
+    mutationFn: createBooking,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
     },
@@ -434,13 +626,7 @@ export const useCreateBooking = () => {
 export const useUpdateBooking = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: Booking["status"] }) => {
-      initLocalDb();
-      const current = getStorageItem<Booking[]>("axon_bookings", DEFAULT_BOOKINGS);
-      const updated = current.map((b) => (b.id === id ? { ...b, status } : b));
-      setStorageItem("axon_bookings", updated);
-      return { id, status };
-    },
+    mutationFn: saveBookingStatus,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
     },
@@ -450,29 +636,14 @@ export const useUpdateBooking = () => {
 export const useInquiries = () => {
   return useQuery<Inquiry[]>({
     queryKey: ["inquiries"],
-    queryFn: () => {
-      initLocalDb();
-      return getStorageItem<Inquiry[]>("axon_inquiries", []);
-    },
+    queryFn: listInquiries,
   });
 };
 
 export const useCreateInquiry = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (newInquiry: Omit<Inquiry, "id" | "createdAt">) => {
-      initLocalDb();
-      const current = getStorageItem<Inquiry[]>("axon_inquiries", []);
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-      const created: Inquiry = {
-        ...newInquiry,
-        id: `INQ-${randomSuffix}`,
-        createdAt: new Date().toISOString(),
-      };
-      const updated = [created, ...current];
-      setStorageItem("axon_inquiries", updated);
-      return created;
-    },
+    mutationFn: createInquiry,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["inquiries"] });
     },
@@ -482,21 +653,14 @@ export const useCreateInquiry = () => {
 export const useSettings = () => {
   return useQuery<SiteSettings>({
     queryKey: ["settings"],
-    queryFn: () => {
-      initLocalDb();
-      return getStorageItem<SiteSettings>("axon_settings", DEFAULT_SETTINGS);
-    },
+    queryFn: getSettings,
   });
 };
 
 export const useUpdateSettings = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (updatedSettings: SiteSettings) => {
-      initLocalDb();
-      setStorageItem("axon_settings", updatedSettings);
-      return updatedSettings;
-    },
+    mutationFn: saveSettings,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["settings"] });
     },

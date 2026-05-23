@@ -22,7 +22,7 @@ const VIEWPORTS = [
 export default function MockupStudio() {
   const [currentPage, setCurrentPage] = useState<"landing" | "admin">("landing");
   const [selectedStyle, setSelectedStyle] = useState<string>("cyberpunk");
-  const [selectedAdminTab, setSelectedAdminTab] = useState<string>("analytics");
+  const [selectedAdminTab, setSelectedAdminTab] = useState<string>("overview");
   const [viewport, setViewport] = useState(VIEWPORTS[1]); // Default iPhone 14 Pro
   const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait");
   const [viewMode, setViewMode] = useState<"single" | "compare">("single");
@@ -43,13 +43,17 @@ export default function MockupStudio() {
     }
   };
 
-  // 5 Key Converting Styles for Side-by-Side Comparison Mode
+  // Key converting styles for side-by-side comparison mode
   const COMPARE_STYLES = [
     { id: "cyberpunk", name: "Cyberpunk", color: "from-[#FF6500] to-amber-500" },
     { id: "himalayan_dark", name: "Himalayan Midnight", color: "from-[#E07A5F] to-emerald-900" },
     { id: "luxury", name: "Luxury Editorial", color: "from-[#D4AF37] to-neutral-900" },
     { id: "clean_app", name: "Travel App UI", color: "from-blue-600 to-indigo-400" },
     { id: "saas", name: "Trust SaaS", color: "from-indigo-600 to-indigo-900" },
+    { id: "airport_concierge", name: "Airport Concierge", color: "from-[#15120d] to-[#9a5a20]" },
+    { id: "tea_garden_escape", name: "Tea Garden Escape", color: "from-[#25331f] to-[#8ca477]" },
+    { id: "executive_transfer", name: "Executive Transfer", color: "from-[#101114] to-[#c9a66b]" },
+    { id: "route_planner", name: "Route Planner", color: "from-[#a94724] to-[#f0c087]" },
   ];
 
   // Adjust dimensions based on orientation
@@ -177,7 +181,7 @@ export default function MockupStudio() {
               </label>
               <div className="space-y-1.5">
                 {[
-                  { id: "analytics", name: "Operations Analytics", icon: <IconDashboard size={14} /> },
+                  { id: "overview", name: "Operations Overview", icon: <IconDashboard size={14} /> },
                   { id: "bookings", name: "Bookings Manager", icon: <IconCalendar size={14} /> },
                   { id: "fleet", name: "Fleet Listings", icon: <IconSettings size={14} /> },
                   { id: "inquiries", name: "Contact Inquiries", icon: <IconSettings size={14} /> },
@@ -292,12 +296,12 @@ export default function MockupStudio() {
               </p>
             </div>
 
-            {/* Simulated Device Frame Chassis */}
+            {/* Simulated Device Frame Chassis. The iframe content area is the exact chosen viewport. */}
             <div
-              className="relative shadow-[0_25px_70px_rgba(0,0,0,0.9)] border-[12px] border-slate-900 rounded-[45px] bg-black flex flex-col ring-1 ring-white/10 transition-all duration-300 shrink-0"
+              className="relative shadow-[0_25px_70px_rgba(0,0,0,0.9)] border-[12px] border-slate-900 rounded-[45px] bg-black ring-1 ring-white/10 transition-all duration-300 shrink-0 overflow-hidden"
               style={{
                 width: `${frameWidth + 24}px`,
-                height: `${frameHeight + 84}px`,
+                height: `${frameHeight + 24}px`,
               }}
             >
               {/* Hardware Notch / Camera Island */}
@@ -308,17 +312,8 @@ export default function MockupStudio() {
                 </div>
               )}
 
-              {/* simulated OS Status Bar */}
-              <div className="h-9 bg-black px-6 pt-2 flex items-center justify-between text-[10px] text-white/80 font-mono font-bold select-none shrink-0 z-40 border-b border-white/5">
-                <span>09:41</span>
-                <div className="flex items-center gap-1.5">
-                  <span>📶 5G</span>
-                  <span>🔋 99%</span>
-                </div>
-              </div>
-
-              {/* Scrollable Frame Body Area */}
-              <div className="flex-1 relative overflow-hidden bg-black">
+              {/* Scrollable exact viewport body area */}
+              <div className="relative overflow-hidden bg-black" style={{ width: frameWidth, height: frameHeight }}>
                 {/* Visual loading mask with blur to smooth state changes */}
                 {iframeLoading && (
                   <div className="absolute inset-0 bg-black/60 backdrop-blur-md z-40 flex flex-col items-center justify-center gap-3">
@@ -336,11 +331,6 @@ export default function MockupStudio() {
                   title="Mobile App Viewport Simulator"
                 />
               </div>
-
-              {/* Home indicator bar at bottom */}
-              <div className="h-6 bg-black flex items-center justify-center pb-2 shrink-0 z-40">
-                <div className="w-24 h-1 bg-white/20 rounded-full"></div>
-              </div>
             </div>
           </div>
         ) : (
@@ -354,7 +344,7 @@ export default function MockupStudio() {
             </div>
 
             {/* Horizontal scrollable columns representing mobile screens */}
-            <div className="flex gap-6 overflow-x-auto pb-8 pt-4 justify-start xl:justify-center scrollbar-thin">
+            <div className="flex gap-6 overflow-x-auto pb-8 pt-4 justify-start scrollbar-thin">
               {COMPARE_STYLES.map((style) => (
                 <div key={style.id} className="flex flex-col items-center shrink-0 space-y-4">
                   <div className="text-center">
@@ -364,14 +354,9 @@ export default function MockupStudio() {
                   </div>
 
                   {/* Mini device container */}
-                  <div className="relative shadow-[0_20px_50px_rgba(0,0,0,0.8)] border-[8px] border-slate-900 rounded-[30px] bg-black w-[280px] h-[520px] overflow-hidden flex flex-col ring-1 ring-white/10">
-                    {/* Tiny simulated iOS bar */}
-                    <div className="h-6 bg-black px-4 pt-1 flex items-center justify-between text-[8px] text-white/50 font-mono select-none border-b border-white/5">
-                      <span>09:41</span>
-                      <span>🔋 99%</span>
-                    </div>
-
-                    <div className="flex-1 bg-black relative">
+                  <div className="relative shadow-[0_20px_50px_rgba(0,0,0,0.8)] border-[8px] border-slate-900 rounded-[30px] bg-black overflow-hidden ring-1 ring-white/10"
+                    style={{ width: 296, height: 536 }}>
+                    <div className="bg-black relative" style={{ width: 280, height: 520 }}>
                       <iframe
                         src={`/?embed=true&style=${style.id}`}
                         className="w-full h-full border-0 pointer-events-none"
@@ -386,10 +371,6 @@ export default function MockupStudio() {
                       <div className="absolute inset-0 flex items-center justify-center bg-black pointer-events-none">
                         <div className="w-4 h-4 border border-[#FF6500]/40 border-t-[#FF6500] rounded-full animate-spin"></div>
                       </div>
-                    </div>
-
-                    <div className="h-4 bg-black flex items-center justify-center pb-1">
-                      <div className="w-16 h-0.5 bg-white/10 rounded-full"></div>
                     </div>
                   </div>
                 </div>
