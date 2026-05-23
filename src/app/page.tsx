@@ -25,6 +25,8 @@ import AirportConciergeDesign from "../components/styles/AirportConciergeDesign"
 import TeaGardenEscapeDesign from "../components/styles/TeaGardenEscapeDesign";
 import ExecutiveTransferDesign from "../components/styles/ExecutiveTransferDesign";
 import RoutePlannerDesign from "../components/styles/RoutePlannerDesign";
+import NeumorphicDashboardDesign from "../components/styles/NeumorphicDashboardDesign";
+import TerminalHackerDesign from "../components/styles/TerminalHackerDesign";
 
 export default function LandingPage() {
   const { data: vehicles, isLoading: vehiclesLoading, error: vehiclesError } = useVehicles();
@@ -148,6 +150,10 @@ export default function LandingPage() {
         return <ExecutiveTransferDesign {...props} />;
       case "route_planner":
         return <RoutePlannerDesign {...props} />;
+      case "neumorphic":
+        return <NeumorphicDashboardDesign {...props} />;
+      case "terminal":
+        return <TerminalHackerDesign {...props} />;
       default:
         return <CyberpunkDesign {...props} />;
     }

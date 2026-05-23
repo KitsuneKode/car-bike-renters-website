@@ -193,6 +193,24 @@ export const STYLE_OPTIONS: StyleOption[] = [
     textColor: "text-[#A94724]",
     font: "font-sans font-black",
   },
+  {
+    id: "neumorphic",
+    name: "Soft Neumorphism",
+    tagline: "Extruded 3D UI surfaces",
+    description: "Soft tactile interface with extruded and indented physical elements using bright clay tones.",
+    primaryColor: "bg-[#e0e5ec]",
+    textColor: "text-[#5e66ff]",
+    font: "font-sans",
+  },
+  {
+    id: "terminal",
+    name: "Terminal CLI",
+    tagline: "Hacker / Developer raw output",
+    description: "Monospaced green-on-black terminal output with bracketed UI elements and stark command-line aesthetics.",
+    primaryColor: "bg-[#0f0]",
+    textColor: "text-[#0f0]",
+    font: "font-mono font-bold",
+  },
 ];
 
 interface StyleSwitcherProps {
